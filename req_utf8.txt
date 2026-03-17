@@ -1,0 +1,470 @@
+﻿REQ DOC:
+Project Description (Advanced Version)
+The Advanced AI Resume Analyzer is a web application that helps users improve their resumes and evaluate their compatibility with specific job roles.
+Users can upload resumes, receive detailed feedback generated through AI, and view structured insights such as skill gaps, ATS compatibility, keyword analysis, and job match scores.
+Unlike basic resume analyzers, this system includes:
+resume parsing
+ATS-style scoring
+job description matching
+resume version tracking
+improvement suggestions
+analytics dashboard
+The goal is to simulate how real hiring systems evaluate resumes and help users optimize their profiles.
+
+Key Features (Advanced)
+Resume Upload & Parsing
+Users upload resumes (PDF/DOCX).
+The system extracts text and identifies sections such as:
+education
+work experience
+skills
+certifications
+projects
+
+ATS Compatibility Score
+The system calculates a resume score similar to Applicant Tracking Systems by analyzing:
+keyword presence
+formatting quality
+section completeness
+skill relevance
+
+Job Description Matching
+Users can paste a job description.
+The system compares the resume against the job posting and generates:
+skill match percentage
+missing keywords
+recommended skills to add
+
+AI Resume Feedback
+AI analyzes the resume and provides:
+grammar improvements
+stronger bullet points
+suggestions for clearer descriptions
+missing sections
+
+Skill Gap Analysis
+The system identifies important skills missing from the resume based on:
+job description
+industry skill database
+
+Resume Version Tracking
+Users can upload multiple resume versions and track improvements such as:
+score changes
+added skills
+improved keyword coverage
+
+Dashboard & Reports
+Users see a dashboard with:
+latest resume score
+improvement suggestions
+previous analyses
+job match reports
+
+Functional Requirements
+User Account Management
+FR1 û User Registration
+The system shall allow users to create an account using email and password.
+FR2 û User Authentication
+The system shall allow users to securely log in and log out of their accounts.
+FR3 û Profile Management
+The system shall allow users to update profile information such as name and email.
+
+Resume Management
+FR4 û Resume Upload
+The system shall allow users to upload resumes in supported formats such as PDF and DOCX.
+FR5 û Resume Storage
+The system shall store uploaded resumes and associated analysis results in the database.
+FR6 û Resume Parsing
+The system shall extract textual content from uploaded resumes and identify structured sections such as:
+education
+work experience
+skills
+certifications
+projects
+
+Resume Analysis
+FR7 û Keyword Extraction
+The system shall identify keywords related to skills, technologies, and qualifications within the resume.
+FR8 û ATS Score Calculation
+The system shall calculate a resume score based on factors including:
+keyword presence
+formatting structure
+section completeness
+skill diversity
+FR9 û Resume Quality Analysis
+The system shall evaluate resume content for:
+grammar issues
+vague descriptions
+weak action verbs
+
+AI-Based Suggestions
+FR10 û Content Improvement Suggestions
+The system shall provide AI-generated suggestions to improve resume bullet points and descriptions using OpenAI API.
+FR11 û Section Improvement Suggestions
+The system shall suggest missing sections such as projects or certifications.
+
+Job Matching
+FR12 û Job Description Input
+The system shall allow users to paste a job description for comparison.
+FR13 û Resume vs Job Matching
+The system shall compare the resume with the job description and calculate a compatibility score.
+FR14 û Missing Skill Identification
+The system shall identify skills required in the job description but absent from the resume.
+
+Resume History & Tracking
+FR15 û Resume Version Storage
+The system shall store multiple versions of a user's resume.
+FR16 û Resume Comparison
+The system shall allow users to compare two resume versions and view differences in scores or skills.
+FR17 û Analysis History
+The system shall display past analysis reports for previously uploaded resumes.
+
+Dashboard & Reporting
+FR18 û User Dashboard
+The system shall provide a dashboard showing:
+latest resume score
+job match scores
+improvement suggestions
+FR19 û Analysis Report Generation
+The system shall generate a structured report containing resume evaluation results.
+
+Recommended stack
+Use this:
+Frontend
+React
+Vite
+Tailwind CSS
+React Router
+Axios
+Backend
+Node.js
+Express.js
+MongoDB
+Mongoose
+Other important packages
+JWT for auth
+bcrypt for password hashing
+multer for file upload
+pdf-parse for PDF text extraction
+mammoth for DOCX text extraction
+OpenAI API later for suggestions
+
+1. MVC structure that fits this project
+Use this backend structure:
+backend/
+  src/
+    config/
+    controllers/
+    models/
+    routes/
+    middleware/
+    services/
+    utils/
+    uploads/
+    app.js
+    server.js
+What each folder does
+config/
+database connection
+env config
+controllers/
+request/response handling only
+models/
+Mongoose schemas
+routes/
+express routes
+middleware/
+auth middleware
+error middleware
+upload middleware
+services/
+business logic like:
+resume parsing
+ATS scoring
+JD matching
+AI suggestion generation
+utils/
+helper functions
+token generation
+text cleaning
+keyword extraction helpers
+uploads/
+local uploaded files during development
+
+2. Main modules your app needs
+The  system has 6 real modules:
+Auth
+Users/Profile
+Resume Management
+Resume Analysis
+Job Description Matching
+Resume Version Tracking
+ Dashboard analytics
+
+3. Proper database design for this project
+
+Collection 1: users
+This stores account info.
+Fields
+{
+  _id,
+  name,
+  email,
+  password,
+  role, // optional, default "user"
+  avatar, // optional
+  createdAt,
+  updatedAt
+}
+Why needed
+auth
+profile
+ownership of resumes and reports
+
+Collection 2: resumes
+This is the heart of the app.
+Fields
+{
+  _id,
+  userId, // ref User
+  title, // "Backend Developer Resume v1"
+  originalFileName,
+  storedFileName,
+  fileUrl,
+  fileType, // pdf or docx
+  fileSize,
+  versionNumber,
+  parentResumeGroupId, // to group versions of same resume
+  extractedText,
+  parsedSections: {
+    summary: String,
+    education: [String],
+    experience: [String],
+    skills: [String],
+    projects: [String],
+    certifications: [String],
+    others: [String]
+  },
+  uploadStatus, // uploaded, parsed, failed
+  createdAt,
+  updatedAt
+}
+Why this is strong
+This lets you:
+store uploaded files
+save extracted text
+save parsed sections
+keep multiple versions
+compare old and new resumes
+Important note
+parentResumeGroupId is useful.
+All versions of the same resume can belong to one group.
+Example:
+Resume Group A
+version 1
+version 2
+version 3
+That makes version tracking much easier.
+
+Collection 3: jobDescriptions
+This stores pasted job descriptions.
+Fields
+{
+  _id,
+  userId, // ref User
+  title, // "Junior MERN Developer"
+  companyName, // optional
+  rawText,
+  extractedKeywords: [String],
+  extractedSkills: [String],
+  createdAt,
+  updatedAt
+}
+Why needed
+user can save multiple JDs
+reuse one JD across multiple resume comparisons
+show history
+
+Collection 4: analyses
+This stores analysis results for a resume.
+Fields
+{
+  _id,
+  userId, // ref User
+  resumeId, // ref Resume
+  atsScore: Number,
+  sectionScore: Number,
+  keywordScore: Number,
+  formattingScore: Number,
+  skillDiversityScore: Number,
+  grammarIssues: [String],
+  weakPhrases: [String],
+  missingSections: [String],
+  extractedKeywords: [String],
+  extractedSkills: [String],
+  suggestions: [
+    {
+      type: String, // grammar, bullet, section, keyword
+      message: String,
+      originalText: String,
+      improvedText: String
+    }
+  ],
+  createdAt,
+  updatedAt
+}
+Why needed
+Do not store all analysis logic directly inside Resume forever.
+Separate analysis makes sense because:
+one resume can be analyzed multiple times
+scoring logic may improve later
+you may want analysis history
+
+Collection 5: jobMatches
+This stores a resume compared against a job description.
+Fields
+{
+  _id,
+  userId, // ref User
+  resumeId, // ref Resume
+  jobDescriptionId, // ref JobDescription
+  matchScore: Number,
+  matchedKeywords: [String],
+  missingKeywords: [String],
+  matchedSkills: [String],
+  missingSkills: [String],
+  recommendedSkills: [String],
+  summary: String, // short result summary
+  createdAt,
+  updatedAt
+}
+Why needed
+This is cleaner than mixing JD matching into generic analysis.
+A resume can be matched against:
+frontend job
+backend job
+DevOps job
+Each should create separate match records.
+
+Collection 6: resumeComparisons
+Optional for v1, but good if you want structured version diffing.
+Fields
+{
+  _id,
+  userId,
+  oldResumeId,
+  newResumeId,
+  scoreDifference: Number,
+  addedSkills: [String],
+  removedSkills: [String],
+  addedKeywords: [String],
+  removedKeywords: [String],
+  notes: [String],
+  createdAt
+}
+
+Database Collections:
+{
+  "collections": {
+    "users": {
+      "_id": "ObjectId",
+      "name": "String",
+      "email": "String",
+      "password": "String",
+      "role": "String (default: 'user')",
+      "avatar": "String (optional)",
+      "createdAt": "Date",
+      "updatedAt": "Date"
+    },
+    "resumes": {
+      "_id": "ObjectId",
+      "userId": "ObjectId (ref: users)",
+      "title": "String",
+      "originalFileName": "String",
+      "storedFileName": "String",
+      "fileUrl": "String",
+      "fileType": "String (pdf/docx)",
+      "fileSize": "Number",
+      "versionNumber": "Number",
+      "parentResumeGroupId": "String",
+      "extractedText": "String",
+      "parsedSections": {
+        "summary": "String",
+        "education": "Array[String]",
+        "experience": "Array[String]",
+        "skills": "Array[String]",
+        "projects": "Array[String]",
+        "certifications": "Array[String]",
+        "others": "Array[String]"
+      },
+      "uploadStatus": "String (uploaded/parsed/failed)",
+      "createdAt": "Date",
+      "updatedAt": "Date"
+    },
+    "jobDescriptions": {
+      "_id": "ObjectId",
+      "userId": "ObjectId (ref: users)",
+      "title": "String",
+      "companyName": "String (optional)",
+      "rawText": "String",
+      "extractedKeywords": "Array[String]",
+      "extractedSkills": "Array[String]",
+      "createdAt": "Date",
+      "updatedAt": "Date"
+    },
+    "analyses": {
+      "_id": "ObjectId",
+      "userId": "ObjectId (ref: users)",
+      "resumeId": "ObjectId (ref: resumes)",
+      "atsScore": "Number",
+      "sectionScore": "Number",
+      "keywordScore": "Number",
+      "formattingScore": "Number",
+      "skillDiversityScore": "Number",
+      "grammarIssues": "Array[String]",
+      "weakPhrases": "Array[String]",
+      "missingSections": "Array[String]",
+      "extractedKeywords": "Array[String]",
+      "extractedSkills": "Array[String]",
+      "suggestions": [
+        {
+          "type": "String",
+          "message": "String",
+          "originalText": "String",
+          "improvedText": "String"
+        }
+      ],
+      "createdAt": "Date",
+      "updatedAt": "Date"
+    },
+    "jobMatches": {
+      "_id": "ObjectId",
+      "userId": "ObjectId (ref: users)",
+      "resumeId": "ObjectId (ref: resumes)",
+      "jobDescriptionId": "ObjectId (ref: jobDescriptions)",
+      "matchScore": "Number",
+      "matchedKeywords": "Array[String]",
+      "missingKeywords": "Array[String]",
+      "matchedSkills": "Array[String]",
+      "missingSkills": "Array[String]",
+      "recommendedSkills": "Array[String]",
+      "summary": "String",
+      "createdAt": "Date",
+      "updatedAt": "Date"
+    },
+    "resumeComparisons": {
+      "_id": "ObjectId",
+      "userId": "ObjectId (ref: users)",
+      "oldResumeId": "ObjectId (ref: resumes)",
+      "newResumeId": "ObjectId (ref: resumes)",
+      "scoreDifference": "Number",
+      "addedSkills": "Array[String]",
+      "removedSkills": "Array[String]",
+      "addedKeywords": "Array[String]",
+      "removedKeywords": "Array[String]",
+      "notes": "Array[String]",
+      "createdAt": "Date"
+    }
+  }
+}
+
